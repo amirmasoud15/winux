@@ -1,192 +1,145 @@
-# Winux
+# Winux — mobox for Debian
 
-**Run Windows applications and games on Linux — from ARM phones to x86 desktops.**
+**Run Windows applications and games on Debian / Ubuntu, using Wine + DXVK.**
 
-Winux is a cross-platform rework of [mobox](https://github.com/olegos2/mobox)
-that runs Windows software through **Wine**, accelerated by **DXVK / VKD3D**
-and translated to your CPU with **Box64 / Box86** when needed.
-
-| | |
-|---|---|
-| **Distributions** | Debian, Ubuntu (+ Mint, Pop!_OS, Kali, Raspbian, Neon…), Fedora, Arch, openSUSE, Termux |
-| **Architectures** | `amd64` · `arm64` · `i386` · `armhf` · `armel` |
-| **Engines** | native (x86 hosts) · Box64 (arm64) · Box86 (armhf) |
-| **GPU drivers** | Turnip (Adreno) · Mesa VirGL · distro Mesa |
-| **DirectX** | DXVK + VKD3D (Vulkan) · wined3d (OpenGL fallback) |
-
-> **Fork note.** Winux started from `olegos2/mobox` (archived, no license).
-> The installer, package manager, driver selection, settings system and the
-> interactive menu have been rewritten. The upstream author's work is
-> credited below.
+This is an updated, Debian-native take on
+[mobox](https://github.com/olegos2/mobox) (archived June 2025).
 
 ---
 
 ## Install
 
-### Debian / Ubuntu (and derivatives)
-
 ```bash
 git clone https://github.com/amirmasoud15/winux.git
 cd winux
-bash install
+bash install-debian
 ```
 
-The installer picks the right location automatically:
+That's it. It will:
 
-| Situation | Install path |
-|---|---|
-| running as root | `/opt/winux` |
-| regular user | `~/.local/share/winux` |
-| Termux on Android | `$PREFIX` (Termux's own path) |
+1. install `wine`, `dxvk`, Mesa and Vulkan from **apt** (your distro's own packages)
+2. create a Wine prefix at `~/.local/share/mobox/prefix`
+3. copy DXVK into the prefix so DirectX 9/10/11 runs on Vulkan
+4. install a `mobox` command into `~/.local/bin`
 
-Force the user-local path even as root:
-
-```bash
-WX_FORCE_USER_PATH=1 bash install
-```
-
-### Termux (Android)
+Then:
 
 ```bash
-pkg install git -y
-git clone https://github.com/amirmasoud15/winux.git
-cd winux
-bash install
+mobox /path/to/game.exe     # run a Windows app
+mobox doctor                # diagnose the setup
+mobox shell                 # wine command prompt
+mobox uninstall             # remove everything it created
 ```
 
 ---
 
-## Usage
+## Why this is different from upstream mobox
 
-```bash
-winux                 # interactive menu
-winux run game.exe    # launch a Windows executable directly
-winux doctor          # full environment + driver report
-winux status          # one-line status
-winux config list     # show all settings
-winux config set dpi 144
-winux update          # re-sync packages
-```
+Upstream mobox targets **Termux on ARM phones**. That shapes everything it does:
 
----
-
-## How it chooses your drivers
-
-Winux probes the host and picks a driver set — no manual configuration needed:
-
-**Host GPU**
-
-| Detected | Driver | Why |
+| | upstream mobox | this |
 |---|---|---|
-| Qualcomm Adreno | **Turnip** | native open Vulkan driver for Adreno |
-| ARM Mali / unknown / VM | **VirGL** | Mesa translation, works everywhere |
-| Intel / AMD / Nvidia desktop | **distro Mesa** | your OS already ships the best one |
+| Payload | prebuilt binaries from GitLab, compiled against Termux paths | **your distro's apt packages** |
+| CPU translation | box64/box86 (x86 → ARM) always | **only on ARM**; x86_64 runs natively |
+| Paths | `/data/data/com.termux/files/usr/glibc` | standard FHS (`~/.local/share/mobox`) |
+| Network | GitLab must be up | Debian mirrors only |
+| Failure mode | silent (`&>/dev/null`) | every step logged to `install.log` |
 
-**DirectX**
+On an `x86_64` Debian box **box64 is not needed at all** — the CPU already
+speaks x86, so Wine runs Windows code directly. Most of mobox's machinery
+exists only because phones are ARM.
 
-| Capability | Layer |
-|---|---|
-| Vulkan available | **DXVK** (DX9–11) + **VKD3D** (DX12) |
-| OpenGL only | **wined3d** |
+### ARM Debian (arm64 / armhf)
 
-**Execution engine**
-
-| Host CPU | Engine |
-|---|---|
-| `amd64`, `i386` | **native** — no translation, fastest and most stable |
-| `arm64` | **Box64** (64-bit + WoW64 for 32-bit apps) |
-| `armhf`, `armel` | **Box86** (32-bit) |
-
-Every decision is visible with `winux doctor`, and can be overridden:
-
-```bash
-winux config set gpu_driver virgl
-winux config set dx_layer wined3d
-WX_ENGINE_OVERRIDE=box64 winux run game.exe
-```
+`install-debian` still installs Wine, but x86 games additionally need
+[box64](https://github.com/ptitSeb/box64). It detects this and tells you
+instead of failing silently.
 
 ---
 
-## Settings
+## Architectures & distributions
 
-Settings live in `~/.config/winux/winux.conf` and are validated on write —
-an invalid value is rejected rather than applied. Missing or corrupt values
-fall back to defaults, so a broken config can never brick the install.
+| | supported |
+|---|---|
+| **Arch** | `amd64` ✅ native · `i386` ✅ native · `arm64`/`armhf` ⚠️ needs box64 |
+| **Distros** | Debian 11/12/13, Ubuntu 20.04–24.04, Mint, Pop!_OS, Kali, Raspbian |
+
+Anything with `/etc/debian_version` and `apt-get` will be attempted;
+anything else is rejected with a clear message rather than half-installing.
+
+---
+
+## What is verified, and what is not
+
+Being straight about this, because it matters:
+
+| | status |
+|---|---|
+| Installer logic, paths, prefix creation, launcher, error handling | ✅ **verified** — `tests/test-debian.sh`, 9 checks |
+| `bash -n` on all scripts | ✅ verified |
+| Rejection of non-Debian systems | ✅ verified |
+| **Installing real wine via apt** | ❌ **not verified here** — this sandbox cannot reach `deb.debian.org` |
+| **Running an actual `.exe`** | ❌ **not verified here** — requires wine, which requires apt |
+
+The test suite splits these into **Tier A** (verifiable anywhere, must pass)
+and **Tier B** (needs a real Debian with network), and prints exactly which
+tiers ran. Tier B was skipped during development for the reason above.
+
+**To verify Tier B on your machine:**
 
 ```bash
-winux config list              # show everything
-winux config get engine        # read one key
-winux config set engine box64  # write one key (validated)
+sudo apt install wine -y
+bash tests/test-debian.sh      # Tier B should now run
+mobox /path/to/some.exe
 ```
-
-See [`config/defaults.conf`](config/defaults.conf) for all 16 settings with
-documentation.
-
-If you have an existing **mobox** install, its settings are migrated
-automatically on first run.
 
 ---
 
 ## Repository layout
 
 ```
-install                  installer (entry point)
-lib/
-  platform.sh            OS / arch / path detection
-  deps.sh                multi-distro dependency installation
-  engine.sh              native vs Box64 vs Box86 selection
-  drivers.sh             GPU + DirectX driver selection
-  package-manager.sh     secure package sync & integrity checks
-  config.sh              settings load / validate / migrate
-  menu.sh                interactive TUI
-  winux-launcher.sh      the `winux` command
-config/defaults.conf     documented default settings
-tests/run-tests.sh       regression suite (42 checks)
-patches/                 upstream Wine/Box64 patches (Termux portability)
-components/              Termux-X11, Input Bridge, liblzma
+install-debian          ← the Debian installer (start here)
+install                 ← original cross-platform installer (Termux + multi-distro)
+lib/                    ← platform, engine, driver, config, package-manager modules
+config/defaults.conf    ← documented settings
+tests/test-debian.sh    ← Tier A / Tier B honest test suite
+tests/run-tests.sh      ← library-level regression suite (42 checks)
+patches/                ← upstream Wine/Box64 Termux patches (kept for reference)
+components/             ← Termux-X11, Input Bridge (Termux only)
 ```
 
 ---
 
-## Security fixes over upstream
+## Settings
 
-The upstream `package-manager` executed `rm -rf "$PREFIX/$i"` on lines read
-straight from a downloaded manifest with **no validation** — a tampered
-manifest could delete arbitrary files via `../` or absolute paths.
+`~/.config/winux/winux.conf` — validated on write; invalid values are
+rejected, missing/corrupt values fall back to defaults.
 
-Winux validates every manifest path (`pm_safe_path` / `pm_resolve_inside`):
-absolute paths, `..` components and anything escaping the prefix are refused.
-Verified by the test suite (8 malicious paths blocked, 5 legitimate allowed).
+```bash
+winux config list
+winux config set dpi 144
+```
 
-Other fixes:
-
-- bounded download retries (upstream used `--tries=0`, which hung forever)
-- dependency and download errors are reported instead of hidden behind `&>/dev/null`
-- no infinite loops (upstream's storage-permission loop had no exit)
-- settings are schema-validated before being written
+See [`config/defaults.conf`](config/defaults.conf).
 
 ---
 
 ## Tests
 
 ```bash
-bash tests/run-tests.sh
+bash tests/test-debian.sh    # installer: Tier A + Tier B
+bash tests/run-tests.sh      # libraries: 42 checks
 ```
 
-42 checks covering syntax, architecture mapping, manifest path security,
-config validation, engine selection, driver selection and launcher/menu
-smoke tests. `shellcheck -S warning` passes with zero warnings.
+`shellcheck -S warning` passes with zero warnings.
 
 ---
 
 ## Credits
 
-- **[olegos2/mobox](https://github.com/olegos2/mobox)** — original project
-  (archived June 2025). Note: upstream ships **no license**, so this fork
-  inherits that status; treat it accordingly.
-- [Box64](https://github.com/ptitSeb/box64) / [Box86](https://github.com/ptitSeb/box86)
-  — CPU translation
+- **[olegos2/mobox](https://github.com/olegos2/mobox)** — original project.
+  Upstream ships **no license**, so this fork inherits that status.
 - [Wine](https://www.winehq.org/) — Windows compatibility layer
-- [DXVK](https://github.com/doitsujin/dxvk) · [VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton)
-  — DirectX → Vulkan
-- [Turnip](https://docs.mesa3d.org/drivers/turnip.html) / Mesa — GPU drivers
+- [DXVK](https://github.com/doitsujin/dxvk) — DirectX 9/10/11 → Vulkan
+- [Box64](https://github.com/ptitSeb/box64) — x86→ARM translation (ARM hosts only)
+- [Kron4ek/Wine-Builds](https://github.com/Kron4ek/Wine-Builds) — reference builds
