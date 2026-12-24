@@ -1,36 +1,36 @@
 ![logo](docs/img/logo.png "logo")
 
-<a href="https://github.com/olegos2/mobox/tree/main">English</a>
+<a href="https://github.com/amirmasoud15/winux/tree/main">English</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
 Русский
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-ua.md">Українська</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-ua.md">Українська</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-pt_BR.md">Português Brasileiro</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-pt_BR.md">Português Brasileiro</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-pl.md">Polski</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-pl.md">Polski</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-ja.md">日本語</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-ja.md">日本語</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-zh_CN.md">简体中文</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-zh_CN.md">简体中文</a>
 
 ##
 
-`Mobox` - это проект, разработанный для запуска windows x86 приложений в [Termux](https://github.com/termux/termux-app), используя [Box64](https://github.com/ptitSeb/box64) и [Wine](https://www.winehq.org/).
+`Winux` - это проект, разработанный для запуска windows x86 приложений в [Termux](https://github.com/termux/termux-app), используя [Box64](https://github.com/ptitSeb/box64) и [Wine](https://www.winehq.org/).
 
 # Установка
 1. Установите
 [Termux](https://f-droid.org/repo/com.termux_118.apk),
-[Termux-X11](https://raw.githubusercontent.com/olegos2/mobox/main/components/termux-x11.apk) и
-[Input Bridge](https://raw.githubusercontent.com/olegos2/mobox/main/components/inputbridge.apk).
+[Termux-X11](https://raw.githubusercontent.com/amirmasoud15/winux/main/components/termux-x11.apk) и
+[Input Bridge](https://raw.githubusercontent.com/amirmasoud15/winux/main/components/inputbridge.apk).
 
 2. Откройте termux и вставьте команду
 
 ```bash
-curl -s -o ~/x https://raw.githubusercontent.com/olegos2/mobox/main/install && . ~/x
+curl -s -o ~/x https://raw.githubusercontent.com/amirmasoud15/winux/main/install && . ~/x
 ```
 
-3. Введите `mobox` в termux.
+3. Введите `winux` в termux.
 
 # Конфигурация
 ## Wine
@@ -39,10 +39,10 @@ Wine может быть установлен или удален в меню `M
 Mesa VirGL, Turnip, Wine Mono и Gecko могут быть установлены в Wine Start Menu.
 ## Настройки
 ### Переменные dynarec в Box86 и Box64
-Есть два переключаемых меню для изменения переменных dynarec в меню настроек mobox.
+Есть два переключаемых меню для изменения переменных dynarec в меню настроек winux.
 Посмотрите [как использовать Box64](https://github.com/ptitSeb/box64/blob/main/docs/USAGE.md) и [как использовать Box86](https://github.com/ptitSeb/box86/blob/master/docs/USAGE.md), чтобы узнать больше о переменных dynarec.
 ### Настройки системы
-Используйте меню `System settings` в mobox для локального изменения wine, пресета dxvk hud или настроек Turnip.
+Используйте меню `System settings` в winux для локального изменения wine, пресета dxvk hud или настроек Turnip.
 разрешение fallback использовано только когда разрешение x11 не может быть обнаружено автоматически.
 Если у вас Snapdragon 8 Gen 1, 8+ Gen 1, 7+ Gen 2, активируйте вторую опцию в `select a7xx flickering fix (TU_DEBUG)` в меню `System settings`.
 ### Root настройки
@@ -59,28 +59,28 @@ Mesa VirGL, Turnip, Wine Mono и Gecko могут быть установлен�
 ## Управление
 Для сенсорного управления требуется приложение Input Bridge
 ## Удаление
-Используйте меню `Backup and restore` для удаления mobox.
+Используйте меню `Backup and restore` для удаления winux.
 ## Отладка
-Для включения отладки - выберите опцию 2 в меню Mobox -> Settings -> Debug settings. Путь до логов - /sdcard/mobox_log.txt
+Для включения отладки - выберите опцию 2 в меню Winux -> Settings -> Debug settings. Путь до логов - /sdcard/winux_log.txt
 
 ## Поддержка
 ### Android
 * Рекомендован `Android 10` или выше.
 ### Устройство
-* Большинство Android телефонов может запускать `mobox` и игры с DirectX 9, используя Mesa VirGL.
+* Большинство Android телефонов может запускать `winux` и игры с DirectX 9, используя Mesa VirGL.
 * Рекомендовано устройство со Snapdragon с Adreno 6xx или Adreno 725-740 для получения лучшей производительности и совместимости с Turnip+DXVK.
 ### Root
 * Root не требуется.
 
 ## Известные проблемы
-* Если termux вылетает, когда пытаетесь зайти в меню mobox, удалите пользовательские скрипты темы:
+* Если termux вылетает, когда пытаетесь зайти в меню winux, удалите пользовательские скрипты темы:
 ```bash
 rm -rf $PREFIX/glibc/opt/termux-style
 ```
 * У некоторых устройств могут быть проблемы с зависанием создания префикса при установке PhysX, в таком случае измените настройки в меню `Compatibility settings`
 * Для устройства с SD845, отключите dri3 в меню `Compatibility settings`
 
-## Поддержать mobox
+## Поддержать winux
 [boosty](https://boosty.to/olegos/donate)
 
 #

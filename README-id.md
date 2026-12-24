@@ -2,37 +2,37 @@
 
 English
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-ru.md">Русский</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-ru.md">Русский</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-ua.md">Українська</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-ua.md">Українська</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-pt_BR.md">Português Brasileiro</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-pt_BR.md">Português Brasileiro</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-pl.md">Polski</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-pl.md">Polski</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-ja.md">日本語</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-ja.md">日本語</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-zh_CN.md">简体中文</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-zh_CN.md">简体中文</a>
 &nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/olegos2/mobox/blob/main/README-id.md">Bahasa Indonesia</a>
+<a href="https://github.com/amirmasoud15/winux/blob/main/README-id.md">Bahasa Indonesia</a>
 
 ##
 
-`Mobox` adalah proyek yang dirancang untuk menjalankan aplikasi windows x86 di [Termux](https://github.com/termux/termux-app) menggunakan [Box64](https://github.com/ptitSeb/box64) dan [Wine](https://www.winehq.org/).
+`Winux` adalah proyek yang dirancang untuk menjalankan aplikasi windows x86 di [Termux](https://github.com/termux/termux-app) menggunakan [Box64](https://github.com/ptitSeb/box64) dan [Wine](https://www.winehq.org/).
 
 # Instalasi
 1. Install
 [Termux](https://f-droid.org/repo/com.termux_118.apk),
-[Termux-X11](https://raw.githubusercontent.com/olegos2/mobox/main/components/termux-x11.apk) and
-[Input Bridge](https://raw.githubusercontent.com/olegos2/mobox/main/components/inputbridge.apk).
+[Termux-X11](https://raw.githubusercontent.com/amirmasoud15/winux/main/components/termux-x11.apk) and
+[Input Bridge](https://raw.githubusercontent.com/amirmasoud15/winux/main/components/inputbridge.apk).
 
 2. Buka termux dan tempel perintah
 
 ```bash
-curl -s -o ~/x https://raw.githubusercontent.com/olegos2/mobox/main/install && . ~/x
+curl -s -o ~/x https://raw.githubusercontent.com/amirmasoud15/winux/main/install && . ~/x
 ```
 
-3. Ketik `mobox` di termux.
+3. Ketik `winux` di termux.
 
 # Konfigurasi
 ## Wine
@@ -41,10 +41,10 @@ Untuk memilih container wine, gunakan opsi 4 di menu utama.
 Mesa VirGL, Turnip, Wine Mono dan Gecko dapat diinstal di Wine Start Menu.
 ## Pengaturan
 ### Variabel dinarec Box86 dan Box64
-Ada dua menu yang dapat dialihkan untuk mengubah variabel dynarec di menu pengaturan mobox.
+Ada dua menu yang dapat dialihkan untuk mengubah variabel dynarec di menu pengaturan winux.
 Untuk informasi lebih lanjut tentang variabel dynarec, lihat [Penggunaan Box64](https://github.com/ptitSeb/box64/blob/main/docs/USAGE.md) dan [Penggunaan Box86](https://github.com/ptitSeb/box86/blob/master/docs/USAGE.md)
 ### Pengaturan sistem
-Untuk mengubah lokal wine, preset dxvk hud, atau pengaturan Turnip, gunakan menu `System Settings` di mobox.
+Untuk mengubah lokal wine, preset dxvk hud, atau pengaturan Turnip, gunakan menu `System Settings` di winux.
 Resolusi cadangan hanya digunakan ketika resolusi x11 tidak dapat dideteksi secara otomatis.
 Jika Anda memiliki Snapdragon 8 Gen 1, 8+ Gen 1, 7+ Gen 2, aktifkan opsi kedua di `select a7xx flickering fix (TU_DEBUG)` di menu `System settings`.
 ### Pengaturan root
@@ -61,28 +61,28 @@ Jika Anda memiliki root, Anda dapat menggunakan OOM Adjuster yang berguna jika p
 ## Kontrol
 Untuk kontrol sentuh, aplikasi Input Bridge diperlukan
 ## Uninstall
-Untuk menghapus instalasi mobox, gunakan menu `Backup and Restore`.
+Untuk menghapus instalasi winux, gunakan menu `Backup and Restore`.
 ## Men-debug
-Untuk mengaktifkan logging - pilih opsi 2 di Mobox -> Settings -> Debug setting menu. Jalur ke log adalah /sdcard/mobox_log.txt
+Untuk mengaktifkan logging - pilih opsi 2 di Winux -> Settings -> Debug setting menu. Jalur ke log adalah /sdcard/winux_log.txt
 
 ## Status dukungan
 ### Android
 * `Android 10` atau lebih tinggi dianjurkan.
 ### Perangkat
-* Kebanyakan ponsel Android dapat menjalankan game `mobox` dan DirectX 9 menggunakan Mesa VirGL.
+* Kebanyakan ponsel Android dapat menjalankan game `winux` dan DirectX 9 menggunakan Mesa VirGL.
 * Perangkat Snapdragon dengan Adreno 6xx atau Adreno 725-740 direkomendasikan untuk mencapai performa dan kompatibilitas terbaik dengan Turnip+DXVK.
 ### Root
 * Root tidak diperlukan
 
 ## Masalah Dikenal
-* Jika aplikasi termux mogok saat mencoba masuk ke menu mobox, hapus skrip tema khusus:
+* Jika aplikasi termux mogok saat mencoba masuk ke menu winux, hapus skrip tema khusus:
 ```bash
 rm -rf $PREFIX/glibc/opt/termux-style
 ```
 * Beberapa perangkat mungkin mengalami masalah pembekuan pembuatan awalan saat menginstal PhysX, dalam hal ini ubah pengaturan di menu `Compatibility settings`
 * Untuk perangkat SD845, nonaktifkan dri3 di menu `Compatibility settings`
 
-## Mendukung mobox
+## Mendukung winux
 [boosty](https://boosty.to/olegos/donate)
 
 #
