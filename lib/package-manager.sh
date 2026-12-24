@@ -25,7 +25,7 @@ PM_TEMP_DIR="$PM_STATE_DIR/temp"
 PM_INSTALLED_DIR="$PM_STATE_DIR/installed"
 
 # package name -> version number (bump to force an update)
-declare -A WX_PACKAGES=(
+declare -gA WX_PACKAGES=(
     [box86-box64-binaries]=12
     [box64-binaries]=10
     [dxvk]=5
@@ -43,16 +43,16 @@ declare -A WX_PACKAGES=(
     [en-ru-locale]=1
 )
 
-declare -a WX_BASE_PACKAGES=(
+declare -ga WX_BASE_PACKAGES=(
     box86-box64-binaries box64-binaries dxvk glibc-prefix prefix-apps
     scripts turnip virgl-mesa wined3d
 )
 
-declare -a WX_WINE_PACKAGES=(
+declare -ga WX_WINE_PACKAGES=(
     wine-ge-custom-8-25 wine-ge-custom wine-8.0.2 wine-9.3-vanilla-wow64
 )
 
-declare -a WX_OUTDATED_PACKAGES=(d3d mesa wine-ge-custom-8-25)
+declare -ga WX_OUTDATED_PACKAGES=(d3d mesa wine-ge-custom-8-25)
 
 # ------------------------------------------------------------- download ----
 pm_fetch() {

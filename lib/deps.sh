@@ -31,7 +31,7 @@ WX_DEPS_AUDIO=(libpulse0)
 WX_DEPS_MISC=(libdrm2 libwayland-server0 libncurses6 procps)
 
 # package name overrides when a distro names things differently
-declare -A WX_PKG_ALIAS_DNF=(
+declare -gA WX_PKG_ALIAS_DNF=(
     [p7zip-full]='p7zip'
     [libgl1]='mesa-libGL'
     [libgl1-mesa-dri]='mesa-dri-drivers'
@@ -65,7 +65,7 @@ declare -A WX_PKG_ALIAS_DNF=(
     [wget]='wget'
     [curl]='curl'
 )
-declare -A WX_PKG_ALIAS_PACMAN=(
+declare -gA WX_PKG_ALIAS_PACMAN=(
     [p7zip-full]='p7zip'
     [libgl1]='mesa'
     [libgl1-mesa-dri]='mesa'

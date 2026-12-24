@@ -14,8 +14,8 @@
 # shellcheck shell=bash
 
 WX_CONFIG_DEFAULTS=''
-declare -A WX_SETTINGS=()
-declare -A WX_SETTING_TYPES=()   # key -> type for validation
+declare -gA WX_SETTINGS=()
+declare -gA WX_SETTING_TYPES=()   # key -> type for validation
 WX_CONFIG_LOADED=0
 
 # ------------------------------------------------------------- schema ------

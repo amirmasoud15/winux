@@ -199,11 +199,28 @@ main() {
 
     wx_fetch_payload
 
+    # Install the winux runtime libraries into the install root.
+    if [ -n "${WX_LIB_LOCAL:-}" ] && [ -d "$WX_LIB_LOCAL/lib" ]; then
+        wx_info "Installing runtime libraries to $WX_LIB_DIR"
+        mkdir -p "$WX_LIB_DIR"
+        cp -f "$WX_LIB_LOCAL"/lib/*.sh "$WX_LIB_DIR/" || wx_die "library copy failed"
+        chmod +x "$WX_LIB_DIR"/*.sh
+        if [ -d "$WX_LIB_LOCAL/config" ]; then
+            mkdir -p "$WX_OPT_DIR"
+            cp -f "$WX_LIB_LOCAL"/config/* "$WX_OPT_DIR/" 2>/dev/null || true
+        fi
+        wx_ok "libraries installed"
+    else
+        wx_warn "no local lib/ directory — runtime libraries not installed"
+    fi
+
     # Config defaults (step 8) when available.
-    if [ -f "${WX_LIB_LOCAL:-/nonexistent}/lib/config.sh" ]; then
+    if [ -f "$WX_LIB_DIR/config.sh" ]; then
         # shellcheck disable=SC1090
-        . "$WX_LIB_LOCAL/lib/config.sh"
+        . "$WX_LIB_DIR/config.sh"
         wx_config_init
+        # one-shot migration from a previous mobox install
+        wx_config_migrate_from_mobox 2>/dev/null || true
     fi
 
     wx_link_launcher
