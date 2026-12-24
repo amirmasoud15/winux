@@ -35,6 +35,7 @@ wx_bootstrap() {
         exit 1
     fi
     WX_LIB_DIR_ABS="$(cd "$dir" && pwd)"
+    # shellcheck disable=SC2034  # read by lib/config.sh and lib/platform.sh
     WX_LIB_LOCAL="$(cd "$dir/.." && pwd)"
 
     # shellcheck disable=SC1090

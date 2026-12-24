@@ -15,10 +15,10 @@ WX_MENU_RUNNING=0
 if [ -t 1 ] && [ "${NO_COLOR:-0}" != "1" ]; then
     C_RESET=$'\033[0m'; C_BOLD=$'\033[1m'; C_DIM=$'\033[2m'
     C_RED=$'\033[31m';  C_GREEN=$'\033[32m'; C_YELLOW=$'\033[33m'
-    C_BLUE=$'\033[34m'; C_CYAN=$'\033[36m'
+    C_CYAN=$'\033[36m'
 else
     C_RESET=''; C_BOLD=''; C_DIM=''
-    C_RED=''; C_GREEN=''; C_YELLOW=''; C_BLUE=''; C_CYAN=''
+    C_RED=''; C_GREEN=''; C_YELLOW=''; C_CYAN=''
 fi
 
 wx_banner() {
@@ -68,7 +68,7 @@ wx_confirm() {
 wx_menu_run_game() {
     echo
     echo "${C_BOLD}Run a Windows application${C_RESET}"
-    local paths="${game_paths:-$(wx_get game_paths '~/Games')}"
+    local paths="${game_paths:-$(wx_get game_paths "$HOME/Games")}"
     local IFS=':'
     local d found=0
     echo "${C_DIM}Searching: $paths${C_RESET}"
@@ -119,7 +119,10 @@ wx_menu_settings() {
             3)
                 if wx_confirm "Reset ALL settings to defaults?"; then
                     rm -f "$WX_CONFIG_FILE"
-                    WX_SETTINGS=(); WX_CONFIG_LOADED=0
+                    # shellcheck disable=SC2034
+                    WX_SETTINGS=()
+                    # shellcheck disable=SC2034
+                    WX_CONFIG_LOADED=0
                     wx_config_init
                     echo "${C_GREEN}defaults restored${C_RESET}"
                 fi

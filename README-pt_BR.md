@@ -1,3 +1,5 @@
+> **Winux translation note:** this file is carried over from the upstream mobox project and has not been updated for Winux. The authoritative, current documentation is [README.md](README.md).
+
 ![logo](docs/img/logo.png "logo")
 
 <a href="https://github.com/amirmasoud15/winux/tree/main">English</a>

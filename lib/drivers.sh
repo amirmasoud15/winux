@@ -45,9 +45,12 @@ wx_probe_gpu() {
         done
         # drm devices (Termux-X11 / virgl)
         if [ "$WX_GPU_VENDOR" = 'unknown' ]; then
-            if ls /dev/dri 2>/dev/null | grep -q .; then
+            local _dri
+            for _dri in /dev/dri/*; do
+                [ -e "$_dri" ] || continue
                 WX_GPU_VENDOR='vm'
-            fi
+                break
+            done
         fi
     fi
 

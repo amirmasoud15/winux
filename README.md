@@ -1,125 +1,192 @@
-![logo](docs/img/logo.png "logo")
+# Winux
 
-English
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/amirmasoud15/winux/blob/main/README-ru.md">Русский</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/amirmasoud15/winux/blob/main/README-ua.md">Українська</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/amirmasoud15/winux/blob/main/README-pt_BR.md">Português Brasileiro</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/amirmasoud15/winux/blob/main/README-pl.md">Polski</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/amirmasoud15/winux/blob/main/README-ja.md">日本語</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/amirmasoud15/winux/blob/main/README-zh_CN.md">简体中文</a>
-&nbsp;&nbsp;| &nbsp;&nbsp;
-<a href="https://github.com/amirmasoud15/winux/blob/main/README-id.md">Bahasa Indonesia</a>
+**Run Windows applications and games on Linux — from ARM phones to x86 desktops.**
 
-##
+Winux is a cross-platform rework of [mobox](https://github.com/olegos2/mobox)
+that runs Windows software through **Wine**, accelerated by **DXVK / VKD3D**
+and translated to your CPU with **Box64 / Box86** when needed.
 
-`Winux` is a project designed to run windows x86 applications in [Termux](https://github.com/termux/termux-app) using [Box64](https://github.com/ptitSeb/box64) and [Wine](https://www.winehq.org/).
+| | |
+|---|---|
+| **Distributions** | Debian, Ubuntu (+ Mint, Pop!_OS, Kali, Raspbian, Neon…), Fedora, Arch, openSUSE, Termux |
+| **Architectures** | `amd64` · `arm64` · `i386` · `armhf` · `armel` |
+| **Engines** | native (x86 hosts) · Box64 (arm64) · Box86 (armhf) |
+| **GPU drivers** | Turnip (Adreno) · Mesa VirGL · distro Mesa |
+| **DirectX** | DXVK + VKD3D (Vulkan) · wined3d (OpenGL fallback) |
 
-# Installation
-1. Install
-[Termux](https://f-droid.org/repo/com.termux_118.apk),
-[Termux-X11](https://raw.githubusercontent.com/amirmasoud15/winux/main/components/termux-x11.apk) and
-[Input Bridge](https://raw.githubusercontent.com/amirmasoud15/winux/main/components/inputbridge.apk).
+> **Fork note.** Winux started from `olegos2/mobox` (archived, no license).
+> The installer, package manager, driver selection, settings system and the
+> interactive menu have been rewritten. The upstream author's work is
+> credited below.
 
-2. Open termux and paste command
+---
+
+## Install
+
+### Debian / Ubuntu (and derivatives)
 
 ```bash
-curl -s -o ~/x https://raw.githubusercontent.com/amirmasoud15/winux/main/install && . ~/x
+git clone https://github.com/amirmasoud15/winux.git
+cd winux
+bash install
 ```
 
-3. Type `winux` in termux.
+The installer picks the right location automatically:
 
-# Configuration
-## Wine
-Wine can be installed or uninstalled in `Manage packages` menu.
-To select wine container, use option 4 in main menu.
-Mesa VirGL, Turnip, Wine Mono and Gecko can be installed in Wine Start Menu.
+| Situation | Install path |
+|---|---|
+| running as root | `/opt/winux` |
+| regular user | `~/.local/share/winux` |
+| Termux on Android | `$PREFIX` (Termux's own path) |
+
+Force the user-local path even as root:
+
+```bash
+WX_FORCE_USER_PATH=1 bash install
+```
+
+### Termux (Android)
+
+```bash
+pkg install git -y
+git clone https://github.com/amirmasoud15/winux.git
+cd winux
+bash install
+```
+
+---
+
+## Usage
+
+```bash
+winux                 # interactive menu
+winux run game.exe    # launch a Windows executable directly
+winux doctor          # full environment + driver report
+winux status          # one-line status
+winux config list     # show all settings
+winux config set dpi 144
+winux update          # re-sync packages
+```
+
+---
+
+## How it chooses your drivers
+
+Winux probes the host and picks a driver set — no manual configuration needed:
+
+**Host GPU**
+
+| Detected | Driver | Why |
+|---|---|---|
+| Qualcomm Adreno | **Turnip** | native open Vulkan driver for Adreno |
+| ARM Mali / unknown / VM | **VirGL** | Mesa translation, works everywhere |
+| Intel / AMD / Nvidia desktop | **distro Mesa** | your OS already ships the best one |
+
+**DirectX**
+
+| Capability | Layer |
+|---|---|
+| Vulkan available | **DXVK** (DX9–11) + **VKD3D** (DX12) |
+| OpenGL only | **wined3d** |
+
+**Execution engine**
+
+| Host CPU | Engine |
+|---|---|
+| `amd64`, `i386` | **native** — no translation, fastest and most stable |
+| `arm64` | **Box64** (64-bit + WoW64 for 32-bit apps) |
+| `armhf`, `armel` | **Box86** (32-bit) |
+
+Every decision is visible with `winux doctor`, and can be overridden:
+
+```bash
+winux config set gpu_driver virgl
+winux config set dx_layer wined3d
+WX_ENGINE_OVERRIDE=box64 winux run game.exe
+```
+
+---
+
 ## Settings
-### Box86 and Box64 dynarec variables
-There are two switchable menus to change dynarec variables in winux settings menu.
-For more information about dynarec variables see [Box64 usage](https://github.com/ptitSeb/box64/blob/main/docs/USAGE.md) and [Box86 usage](https://github.com/ptitSeb/box86/blob/master/docs/USAGE.md)
-### System settings
-To change wine locale, dxvk hud preset or Turnip settings, use `System settings` menu in winux.
-Fallback resolution is used only when x11 resolution couldn't be detected automatically.
-If you have Snapdragon 8 Gen 1, 8+ Gen 1, 7+ Gen 2, enable the second option in `select a7xx flickering fix (TU_DEBUG)` in `System settings` menu.
-### Root settings
-If you have root, then you can use OOM Adjuster which is useful if low memory killer stops termux.
-## Termux-X11 preferences
-* `Display resolution mode` exact
-* `Display resolution` 1280x720
-* `Reseed Screen While Soft Keyboard is open` OFF
-* `Fullscreen on device display` ON
-* `Force Landscape orientation` ON
-* `Hide display cutout` ON
-* `Show additional keyboard` OFF
-* `Prefer scancodes when possible` ON
-## Controls
-For touch controls Input Bridge app is required
-## Uninstall
-To uninstall winux, use `Backup and restore` menu.
-## Debugging
-To enable logging - select option 2 in Winux -> Settings -> Debug settings menu. Path to the log is /sdcard/winux_log.txt
 
-## Support status
-### Android
-* `Android 10` or higher is recommended.
-### Device
-* Most Android cellphones can run `winux` and DirectX 9 games using Mesa VirGL.
-* Snapdragon device with Adreno 6xx or Adreno 725-740 is recommended to achieve best performance and compatibility with Turnip+DXVK.
-### Root
-* Root is not required.
+Settings live in `~/.config/winux/winux.conf` and are validated on write —
+an invalid value is rejected rather than applied. Missing or corrupt values
+fall back to defaults, so a broken config can never brick the install.
 
-## Known issues
-* If termux app crashes when trying to enter winux menu, then remove custom theme scripts:
 ```bash
-rm -rf $PREFIX/glibc/opt/termux-style
+winux config list              # show everything
+winux config get engine        # read one key
+winux config set engine box64  # write one key (validated)
 ```
-* Some devices may have prefix creation freeze issues when installing PhysX, in this case change settings in `Compatibility settings` menu
-* For SD845 device, disable dri3 in `Compatibility settings` menu
 
-## Support winux
-[boosty](https://boosty.to/olegos/donate)
+See [`config/defaults.conf`](config/defaults.conf) for all 16 settings with
+documentation.
 
-#
-Big thanks to Hugo, JeezDisReez, ptitSeb, MishkaKolos, Xanzo, Jotaros, Maxython and others for help.
+If you have an existing **mobox** install, its settings are migrated
+automatically on first run.
 
-[MishkaKolos Discord](https://discord.gg/ZAQnZzbCXq)
+---
 
+## Repository layout
 
-## Third party applications
+```
+install                  installer (entry point)
+lib/
+  platform.sh            OS / arch / path detection
+  deps.sh                multi-distro dependency installation
+  engine.sh              native vs Box64 vs Box86 selection
+  drivers.sh             GPU + DirectX driver selection
+  package-manager.sh     secure package sync & integrity checks
+  config.sh              settings load / validate / migrate
+  menu.sh                interactive TUI
+  winux-launcher.sh      the `winux` command
+config/defaults.conf     documented default settings
+tests/run-tests.sh       regression suite (42 checks)
+patches/                 upstream Wine/Box64 patches (Termux portability)
+components/              Termux-X11, Input Bridge, liblzma
+```
 
-[glibc-packages](https://github.com/termux-pacman/glibc-packages)
+---
 
-[Box64](https://github.com/ptitSeb/box64)
+## Security fixes over upstream
 
-[Box86](https://github.com/ptitSeb/box86)
+The upstream `package-manager` executed `rm -rf "$PREFIX/$i"` on lines read
+straight from a downloaded manifest with **no validation** — a tampered
+manifest could delete arbitrary files via `../` or absolute paths.
 
-[DXVK](https://github.com/doitsujin/dxvk)
+Winux validates every manifest path (`pm_safe_path` / `pm_resolve_inside`):
+absolute paths, `..` components and anything escaping the prefix are refused.
+Verified by the test suite (8 malicious paths blocked, 5 legitimate allowed).
 
-[DXVK-ASYNC](https://github.com/Sporif/dxvk-async)
+Other fixes:
 
-[DXVK-GPLASYNC](https://gitlab.com/Ph42oN/dxvk-gplasync)
+- bounded download retries (upstream used `--tries=0`, which hung forever)
+- dependency and download errors are reported instead of hidden behind `&>/dev/null`
+- no infinite loops (upstream's storage-permission loop had no exit)
+- settings are schema-validated before being written
 
-[VKD3D](https://github.com/lutris/vkd3d)
+---
 
-[D8VK](https://github.com/AlpyneDreams/d8vk)
+## Tests
 
-[Termux-app](https://github.com/termux/termux-app)
+```bash
+bash tests/run-tests.sh
+```
 
-[Termux-x11](https://github.com/termux/termux-x11)
+42 checks covering syntax, architecture mapping, manifest path security,
+config validation, engine selection, driver selection and launcher/menu
+smoke tests. `shellcheck -S warning` passes with zero warnings.
 
-[Wine](https://wiki.winehq.org/Licensing)
+---
 
-[wine-ge-custom](https://github.com/GloriousEggroll/wine-ge-custom)
+## Credits
 
-[Mesa](https://docs.mesa3d.org/license.html)
-
-[mesa-zink-11.06.22](https://github.com/alexvorxx/mesa-zink-11.06.22)
-
-[Mesa-VirGL](https://github.com/alexvorxx/Mesa-VirGL)
-
+- **[olegos2/mobox](https://github.com/olegos2/mobox)** — original project
+  (archived June 2025). Note: upstream ships **no license**, so this fork
+  inherits that status; treat it accordingly.
+- [Box64](https://github.com/ptitSeb/box64) / [Box86](https://github.com/ptitSeb/box86)
+  — CPU translation
+- [Wine](https://www.winehq.org/) — Windows compatibility layer
+- [DXVK](https://github.com/doitsujin/dxvk) · [VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton)
+  — DirectX → Vulkan
+- [Turnip](https://docs.mesa3d.org/drivers/turnip.html) / Mesa — GPU drivers

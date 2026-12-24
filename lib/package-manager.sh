@@ -135,7 +135,7 @@ pm_remove_package() {
     # wine prefixes live under the prefix root, not under opt
     if printf '%s\n' "${WX_WINE_PACKAGES[@]}" | grep -Fxq "$pkg"; then
         wx_info "Removing $pkg prefix"
-        rm -rf -- "$WX_PREFIX/$pkg" 2>/dev/null
+        rm -rf -- "${WX_PREFIX:?}/$pkg" 2>/dev/null
     fi
 
     rm -f -- "$ver_file" "$list_file" "$PM_INSTALLED_DIR/${pkg}_md5" 2>/dev/null
@@ -191,13 +191,13 @@ pm_sync_package() {
 
     # payload layout: <staging>/glibc/...  -> copy into prefix
     if [ -d "$staging/glibc" ]; then
-        cp -rf "$staging/glibc/." "$WX_PREFIX/" || {
+        cp -R "$staging/glibc/." "$WX_PREFIX/" || {
             wx_err "$pkg: copy into $WX_PREFIX failed"
             rm -rf -- "$staging" "$tarball"
             return 1
         }
     else
-        cp -rf "$staging/." "$WX_PREFIX/" || {
+        cp -R "$staging/." "$WX_PREFIX/" || {
             wx_err "$pkg: copy into $WX_PREFIX failed"
             rm -rf -- "$staging" "$tarball"
             return 1

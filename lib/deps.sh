@@ -17,7 +17,6 @@
 # shellcheck shell=bash
 
 WX_DEPS_MISSING=()
-WX_DEPS_FAILED=()
 
 # ------------------------------------------------------- dep definitions ----
 # One canonical list; distros map these to their own package names.
@@ -196,7 +195,6 @@ wx_deps_termux() {
 # --------------------------------------------------------------- entry ------
 wx_install_deps() {
     WX_DEPS_MISSING=()
-    WX_DEPS_FAILED=()
 
     case "$WX_PKG_MGR" in
         pkg)     wx_deps_termux ;;

@@ -135,7 +135,7 @@ wx_fetch_payload() {
         local)
             # Use a checkout placed next to the installer.
             if [ -n "${WX_LIB_LOCAL:-}" ] && [ -d "$WX_LIB_LOCAL/payload" ]; then
-                cp -rf "$WX_LIB_LOCAL/payload/." "$WX_PREFIX/" || wx_die "local payload copy failed"
+                cp -R "$WX_LIB_LOCAL/payload/." "$WX_PREFIX/" || wx_die "local payload copy failed"
                 wx_ok "payload copied from local checkout"
             else
                 wx_warn "no local payload/ directory found — skipping"

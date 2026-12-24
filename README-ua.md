@@ -1,3 +1,5 @@
+> **Winux translation note:** this file is carried over from the upstream mobox project and has not been updated for Winux. The authoritative, current documentation is [README.md](README.md).
+
 ![logo](docs/img/logo.png "logo")
 
 <a href="https://github.com/amirmasoud15/winux/tree/main">English</a>
@@ -120,4 +122,3 @@ rm -rf $PREFIX/glibc/opt/termux-style
 [mesa-zink-11.06.22](https://github.com/alexvorxx/mesa-zink-11.06.22)
 
 [Mesa-VirGL](https://github.com/alexvorxx/Mesa-VirGL)
-
